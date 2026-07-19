@@ -45,7 +45,7 @@ export function MultiStageSignup() {
     watch,
     formState: { errors },
   } = useForm<SignupInput>({
-    resolver: zodResolver(signupSchema),
+    resolver: zodResolver(signupSchema as any),
   });
 
   const password = watch('password', '');
