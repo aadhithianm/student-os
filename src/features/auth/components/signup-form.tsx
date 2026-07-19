@@ -7,7 +7,8 @@ import { signupSchema, type SignupInput } from '../model/auth.schema';
 import { signupAction } from '../actions/auth.actions';
 import { Button } from '@/ui/components/button';
 import { Input } from '@/ui/components/input';
-
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 import { Label } from '@/ui/components/label';
 
@@ -25,9 +26,12 @@ export function SignupForm() {
     },
   });
 
+  const router = useRouter();
+
   const { execute, isExecuting, result } = useAction(signupAction, {
     onSuccess: () => {
-      window.location.href = '/dashboard';
+      toast.success('Account created successfully');
+      router.push('/dashboard');
     },
   });
 

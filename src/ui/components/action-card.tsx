@@ -7,7 +7,7 @@ import { Sparkles, CheckCircle2, ChevronRight } from "lucide-react";
 
 interface ActionCardProps {
   title: string;
-  description: string;
+  description: React.ReactNode;
   type: "ai-insight" | "task" | "deadline" | "revision";
   icon?: React.ReactNode;
   actionText?: string;
@@ -19,9 +19,18 @@ export function ActionCard({ title, description, type, icon, actionText, onClick
 
   return (
     <motion.div
+      role={onClick ? "button" : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={(e) => {
+        if (onClick && (e.key === "Enter" || e.key === " ")) {
+          e.preventDefault();
+          onClick();
+        }
+      }}
       whileHover={{ y: -2 }}
       className={cn(
-        "group relative flex flex-col p-5 rounded-2xl border transition-all duration-300 overflow-hidden cursor-pointer",
+        "group relative flex flex-col p-5 rounded-2xl border transition-all duration-300 overflow-hidden text-left",
+        onClick ? "cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary" : "",
         isAI 
           ? "bg-gradient-to-br from-indigo-500/10 via-purple-500/5 to-background border-indigo-500/20 hover:border-indigo-500/40" 
           : "bg-card border-white/5 hover:border-white/15"
@@ -48,9 +57,9 @@ export function ActionCard({ title, description, type, icon, actionText, onClick
         </div>
       </div>
       
-      <p className="mt-4 text-sm text-muted-foreground leading-relaxed relative z-10">
+      <div className="mt-4 text-sm text-muted-foreground leading-relaxed relative z-10">
         {description}
-      </p>
+      </div>
 
       {actionText && (
         <div className="mt-4 pt-4 border-t border-white/5 flex items-center justify-between text-sm font-medium relative z-10 group-hover:border-white/10 transition-colors">

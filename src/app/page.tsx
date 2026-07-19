@@ -1,4 +1,4 @@
-﻿import Link from "next/link";
+import Link from "next/link";
 import {
   ArrowRight,
   Brain,
@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { buttonVariants } from "@/ui/components/button";
 import { cn } from "@/core/lib/utils";
+import * as motion from "framer-motion/client";
 
 // NOTE: update these once the Stage 2 route restructure lands
 // (dashboard moves from `/` to `/dashboard`).
@@ -115,9 +116,19 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="relative z-10 px-6 pt-20 pb-16 md:pt-28 md:pb-24">
+      <motion.section 
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, ease: "easeOut" }}
+        className="relative z-10 px-6 pt-20 pb-16 md:pt-28 md:pb-24"
+      >
         <div className="mx-auto max-w-3xl text-center">
-          <div className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
+          <motion.div 
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ delay: 0.2 }}
+            className="mb-6 inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
+          >
             <Sparkles className="h-3 w-3" />
             Now in early access
           </div>
@@ -205,56 +216,100 @@ export default function LandingPage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Features */}
-      <section id="features" className="relative z-10 px-6 py-20 md:py-28">
+      <motion.section 
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.6 }}
+        id="features" 
+        className="relative z-10 px-6 py-20 md:py-28"
+      >
         <div className="mx-auto max-w-6xl">
-          <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+          <motion.p 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground"
+          >
             Everything a student needs
-          </p>
+          </motion.p>
 
           <div className="mt-10 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {FEATURES.map(({ icon: Icon, title, description }) => (
-              <div
+            {FEATURES.map(({ icon: Icon, title, description }, i) => (
+              <motion.div
                 key={title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.1 }}
+                whileHover={{ y: -5 }}
                 className="rounded-2xl border border-border/60 bg-card/40 p-6 transition-colors hover:border-border"
               >
-                <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10">
-                  <Icon className="h-5 w-5 text-primary" />
+                <div className="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <Icon className="h-5 w-5" />
                 </div>
-                <h3 className="text-base font-semibold text-foreground">{title}</h3>
+                <h3 className="font-semibold text-foreground">{title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {description}
                 </p>
-              </div>
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* How it works — a real 3-step sequence, so numbering earns its place */}
-      <section id="how-it-works" className="relative z-10 px-6 py-20 md:py-28">
-        <div className="mx-auto max-w-4xl">
-          <p className="text-center text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+      <motion.section 
+        initial={{ opacity: 0 }}
+        whileInView={{ opacity: 1 }}
+        viewport={{ once: true, margin: "-100px" }}
+        transition={{ duration: 0.6 }}
+        id="how-it-works" 
+        className="relative z-10 px-6 py-20 md:py-28"
+      >
+        <div className="mx-auto max-w-4xl text-center">
+          <motion.h2 
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="text-3xl font-semibold tracking-tight text-foreground md:text-4xl"
+          >
             How it works
-          </p>
+          </motion.h2>
 
-          <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-3">
-            {STEPS.map(({ step, title, description }) => (
-              <div key={step}>
-                <span className="text-sm font-mono text-primary">{step}</span>
-                <h3 className="mt-3 text-base font-semibold text-foreground">
-                  {title}
-                </h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  {description}
-                </p>
-              </div>
+          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
+            {[
+              { step: "01", title: "Add Courses", desc: "Create your term and link all your courses." },
+              { step: "02", title: "Input Data", desc: "Log sessions, notes, tasks, and flashcards." },
+              { step: "03", title: "Track Progress", desc: "Use the dashboard to monitor your academic life." },
+            ].map(({ step, title, desc }, i) => (
+              <motion.div 
+                key={step} 
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.2 }}
+                className="relative"
+              >
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-primary/20 bg-primary/5 text-lg font-bold text-primary">
+                  {step}
+                </div>
+                <h3 className="mt-6 text-lg font-semibold text-foreground">{title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{desc}</p>
+                {/* Arrow connecting steps on desktop */}
+                {step !== "03" && (
+                  <div className="absolute top-7 left-[60%] hidden w-full -translate-y-1/2 md:block">
+                    <div className="h-[1px] w-full bg-gradient-to-r from-primary/30 to-transparent" />
+                  </div>
+                )}
+              </motion.div>
             ))}
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* Final CTA */}
       <section className="relative z-10 px-6 pb-20 md:pb-28">

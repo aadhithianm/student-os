@@ -1,4 +1,4 @@
-﻿export * from './users';
+export * from './users';
 export * from './terms';
 export * from './courses';
 export * from './enrollments';
@@ -9,6 +9,7 @@ export * from './class-sessions';
 export * from './flashcards';
 export * from './skills';
 export * from './career';
+export * from './gamification';
 
 import { relations } from 'drizzle-orm';
 import { users } from './users';
@@ -22,8 +23,9 @@ import { classSessions } from './class-sessions';
 import { flashcards } from './flashcards';
 import { skills } from './skills';
 import { jobApplications } from './career';
+import { userStreaks, activityLogs } from './gamification';
 
-export const usersRelations = relations(users, ({ many }) => ({
+export const usersRelations = relations(users, ({ many, one }) => ({
   terms: many(terms),
   courses: many(courses),
   enrollments: many(enrollments),
@@ -34,6 +36,16 @@ export const usersRelations = relations(users, ({ many }) => ({
   flashcards: many(flashcards),
   skills: many(skills),
   jobApplications: many(jobApplications),
+  streaks: one(userStreaks, { fields: [users.id], references: [userStreaks.userId] }),
+  activityLogs: many(activityLogs),
+}));
+
+export const userStreaksRelations = relations(userStreaks, ({ one }) => ({
+  user: one(users, { fields: [userStreaks.userId], references: [users.id] }),
+}));
+
+export const activityLogsRelations = relations(activityLogs, ({ one }) => ({
+  user: one(users, { fields: [activityLogs.userId], references: [users.id] }),
 }));
 
 export const termsRelations = relations(terms, ({ one, many }) => ({

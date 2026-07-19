@@ -16,7 +16,7 @@ interface TimelineItemProps {
 
 export function TimelineItem({ title, time, duration, type, isActive, isPast }: TimelineItemProps) {
   return (
-    <div className={cn("relative flex gap-6 pb-8 group", isPast && "opacity-50")}>
+    <div className={cn("relative flex gap-6 pb-8 group", isPast && "text-muted-foreground/60 grayscale-[50%]")}>
       {/* Line connecting items */}
       <div className="absolute left-[11px] top-6 bottom-0 w-[2px] bg-white/5 group-last:bg-transparent" />
       

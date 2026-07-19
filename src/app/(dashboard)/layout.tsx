@@ -1,4 +1,5 @@
 import { ContextRail } from '@/ui/layout/context-rail';
+import { Header } from '@/ui/layout/header';
 import { CommandPalette } from '@/ui/layout/command-palette';
 import { QuickCaptureFAB } from '@/ui/components/quick-capture-fab';
 import { createClient } from '@/infrastructure/auth/server';
@@ -25,9 +26,12 @@ export default async function DashboardLayout({
     <div className="flex min-h-screen pl-0 md:pl-16 pb-16 md:pb-0 flex-col md:flex-row bg-background">
       <ContextRail />
       
-      <main className="flex-1 overflow-auto relative">
-        {children}
-      </main>
+      <div className="flex-1 flex flex-col min-w-0 h-screen overflow-hidden">
+        <Header />
+        <main className="flex-1 overflow-auto relative px-4 md:px-8 py-6">
+          {children}
+        </main>
+      </div>
 
       <CommandPalette />
       <QuickCaptureFAB courses={courses} />

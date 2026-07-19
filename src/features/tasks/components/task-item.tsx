@@ -1,8 +1,9 @@
-﻿'use client';
+'use client';
 
 import { useAction } from 'next-safe-action/hooks';
 import { updateTaskStatusAction, deleteTaskAction } from '../actions/tasks.actions';
-import { Trash2, Clock, BookOpen } from 'lucide-react';
+import { Trash2, Clock, BookOpen, CheckCircle2, Circle, ArrowRightCircle } from 'lucide-react';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from '@/ui/components/dropdown-menu';
 
 type Task = {
   id: string;
@@ -36,8 +37,8 @@ export function TaskItem({ task }: { task: Task }) {
   const { execute: cycleStatus, isExecuting: isCycling } = useAction(updateTaskStatusAction);
   const { execute: deleteTask, isExecuting: isDeleting } = useAction(deleteTaskAction);
 
-  const handleStatusClick = () => {
-    cycleStatus({ id: task.id, status: STATUS_CYCLE[task.status] });
+  const handleStatusChange = (status: Task['status']) => {
+    cycleStatus({ id: task.id, status });
   };
 
   const handleDelete = () => {
@@ -52,23 +53,25 @@ export function TaskItem({ task }: { task: Task }) {
         isDone ? 'border-white/5 bg-background/20 opacity-60' : 'border-white/5 bg-card hover:border-white/10'
       }`}
     >
-      {/* Status toggle circle */}
-      <button
-        onClick={handleStatusClick}
-        disabled={isCycling}
-        className={`mt-0.5 w-5 h-5 rounded-full border-2 shrink-0 transition-all flex items-center justify-center ${
-          isDone
-            ? 'bg-emerald-500/80 border-emerald-500'
-            : 'border-muted-foreground/40 hover:border-primary'
-        }`}
-        title={`Mark as ${STATUS_CYCLE[task.status]}`}
-      >
-        {isDone && (
-          <svg className="w-3 h-3 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-            <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        )}
-      </button>
+      {/* Status toggle dropdown */}
+      <DropdownMenu>
+        <DropdownMenuTrigger disabled={isCycling} className="mt-0.5 outline-none flex items-center justify-center transition-all hover:scale-110">
+          {task.status === 'todo' && <Circle className="w-5 h-5 text-muted-foreground/60 hover:text-primary" />}
+          {task.status === 'in_progress' && <ArrowRightCircle className="w-5 h-5 text-primary" />}
+          {task.status === 'done' && <CheckCircle2 className="w-5 h-5 text-emerald-500" />}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem onClick={() => handleStatusChange('todo')} className="text-muted-foreground">
+            <Circle className="w-4 h-4 mr-2" /> To Do
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => handleStatusChange('in_progress')} className="text-primary">
+            <ArrowRightCircle className="w-4 h-4 mr-2" /> In Progress
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => handleStatusChange('done')} className="text-emerald-500">
+            <CheckCircle2 className="w-4 h-4 mr-2" /> Done
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       {/* Content */}
       <div className="flex-1 min-w-0">
@@ -105,7 +108,7 @@ export function TaskItem({ task }: { task: Task }) {
       <button
         onClick={handleDelete}
         disabled={isDeleting}
-        className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive"
+        className="opacity-100 md:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive outline-none focus-visible:ring-2 focus-visible:ring-destructive"
         title="Delete task"
       >
         <Trash2 className="w-3.5 h-3.5" />

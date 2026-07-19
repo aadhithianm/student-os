@@ -1,10 +1,14 @@
-﻿import { createClient } from '@/infrastructure/auth/server';
+import { createClient } from '@/infrastructure/auth/server';
 import { ClassSessionsRepository } from '@/features/class-sessions/repositories/class-sessions.repository';
 import { FlashcardsRepository } from '@/features/flashcards/repositories/flashcards.repository';
 import { TimelineItem } from '@/ui/components/timeline-item';
 import { ActionCard } from '@/ui/components/action-card';
 import { DashboardFlashcardWidget } from '@/features/flashcards/components/dashboard-flashcard-widget';
 import { BookOpen } from 'lucide-react';
+import { db } from '@/infrastructure/db/drizzle';
+import { userStreaks } from '@/infrastructure/db/schema';
+import { eq } from 'drizzle-orm';
+import { StreakWidget } from '@/features/gamification/components/streak-widget';
 
 export const metadata = {
   title: 'Dashboard — Student OS',
@@ -19,12 +23,18 @@ export default async function DashboardPage() {
 
   const firstName = user?.user_metadata?.full_name?.split(' ')[0] ?? 'Student';
 
-  const [todaySessions, dueCards] = user
+  const [todaySessions, dueCards, streakData] = user
     ? await Promise.all([
         ClassSessionsRepository.getSessionsForDay(user.id, new Date()),
         FlashcardsRepository.getDueFlashcards(user.id),
+        db.query.userStreaks.findFirst({
+          where: eq(userStreaks.userId, user.id),
+        }),
       ])
-    : [[], []];
+    : [[], [], null];
+
+  const currentStreak = streakData?.currentStreak || 0;
+  const longestStreak = streakData?.longestStreak || 0;
 
   const activeSessions = todaySessions.filter((s) => !s.isAttended);
   const hour = new Date().getHours();
@@ -110,6 +120,9 @@ export default async function DashboardPage() {
           </div>
 
           <div className="grid gap-4">
+            {/* Gamification Widget */}
+            <StreakWidget currentStreak={currentStreak} longestStreak={longestStreak} />
+            
             {/* Flashcard widget — client island that owns the modal open state */}
             <DashboardFlashcardWidget
               dueCards={dueCards.map((c) => ({

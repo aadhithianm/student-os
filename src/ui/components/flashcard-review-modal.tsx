@@ -1,6 +1,6 @@
-﻿"use client";
+"use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useAction } from "next-safe-action/hooks";
 import { reviewFlashcardAction } from "@/features/flashcards/actions/flashcards.actions";
 import { motion, AnimatePresence } from "framer-motion";
@@ -47,6 +47,22 @@ export function FlashcardReviewModal({ isOpen, onClose, dueCards }: FlashcardRev
     setCompleted(false);
     setLocalQueue(dueCards);
   };
+
+  useEffect(() => {
+    if (!isOpen || !showAnswer || completed) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      switch (e.key) {
+        case "1": handleGrade(1); break;
+        case "2": handleGrade(3); break;
+        case "3": handleGrade(4); break;
+        case "4": handleGrade(5); break;
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, showAnswer, completed, currentIndex]);
 
   return (
     <AnimatePresence>
@@ -149,13 +165,14 @@ export function FlashcardReviewModal({ isOpen, onClose, dueCards }: FlashcardRev
                 {showAnswer && (
                   <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-4 gap-2 pt-2">
                     {[
-                      { grade: 1, label: "Again", color: "bg-red-500/10 border-red-500/20 hover:bg-red-500/20 text-red-400" },
-                      { grade: 3, label: "Hard",  color: "bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20 text-amber-400" },
-                      { grade: 4, label: "Good",  color: "bg-primary/10 border-primary/20 hover:bg-primary/20 text-primary" },
-                      { grade: 5, label: "Easy",  color: "bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400" },
-                    ].map(({ grade, label, color }) => (
-                      <button key={grade} onClick={() => handleGrade(grade)} className={`py-2.5 px-2 border rounded-xl text-xs font-semibold transition-all ${color}`}>
-                        {label}
+                      { grade: 1, label: "Again", key: "1", color: "bg-red-500/10 border-red-500/20 hover:bg-red-500/20 text-red-400" },
+                      { grade: 3, label: "Hard", key: "2", color: "bg-amber-500/10 border-amber-500/20 hover:bg-amber-500/20 text-amber-400" },
+                      { grade: 4, label: "Good", key: "3", color: "bg-primary/10 border-primary/20 hover:bg-primary/20 text-primary" },
+                      { grade: 5, label: "Easy", key: "4", color: "bg-emerald-500/10 border-emerald-500/20 hover:bg-emerald-500/20 text-emerald-400" },
+                    ].map(({ grade, label, key, color }) => (
+                      <button key={grade} onClick={() => handleGrade(grade)} className={`py-2.5 px-2 border rounded-xl text-xs font-semibold transition-all flex flex-col items-center gap-1 ${color}`}>
+                        <span>{label}</span>
+                        <span className="text-[9px] opacity-70 border border-current rounded px-1.5 py-0.5">{key}</span>
                       </button>
                     ))}
                   </motion.div>
