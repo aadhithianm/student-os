@@ -13,6 +13,8 @@ export const CoursesRepository = {
         title: courses.title,
         description: courses.description,
         credits: courses.credits,
+        code: courses.code,
+        color: courses.color,
         status: enrollments.status,
         enrolledAt: enrollments.enrolledAt,
       })

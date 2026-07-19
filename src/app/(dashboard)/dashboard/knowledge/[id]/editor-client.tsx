@@ -1,77 +1,53 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter, useParams } from "next/navigation";
-import { useAcademicStore, Note, GraphLink } from "@/core/store/academic-store";
-import { ArrowLeft, Save, Sparkles, BookOpen, Link as LinkIcon, AlertCircle, Eye, EyeOff } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowLeft, Sparkles, BookOpen, Link as LinkIcon, AlertCircle, Eye, EyeOff } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { cn } from "@/core/lib/utils";
+import { useAction } from "next-safe-action/hooks";
+import { updateNoteAction } from "@/features/notes/actions/notes.actions";
 
-export default function NoteEditorPage() {
+type Note = { id: string; title: string; content: string; aiSummary: string | null; courseId: string };
+type Course = { id: string; name: string; code: string | null; color: string | null };
+type Flashcard = { id: string; question: string; answer: string };
+type InterviewQuestion = { id: string; question: string; isSolved: boolean; companies: string[], difficulty: string };
+type LinkType = { id: string; sourceId: string; targetId: string; type: string };
+
+interface EditorClientProps {
+  note: Note;
+  course: Course | null;
+  flashcards: Flashcard[];
+  interviewQuestions: InterviewQuestion[];
+  backlinks: { id: string; sourceNote: { id: string; title: string } }[];
+  outboundLinks: { id: string; targetName: string; type: string }[];
+}
+
+export function NoteEditorClient({ note, course, flashcards, interviewQuestions, backlinks, outboundLinks }: EditorClientProps) {
   const router = useRouter();
-  const params = useParams();
-  const noteId = params?.id as string;
   
-  const { notes, courses, links, flashcards, interviewQuestions, solveInterviewQuestion, updateNote, addLink } = useAcademicStore();
-  const note = notes[noteId];
-  const noteFlashcards = note ? Object.values(flashcards).filter(c => c.noteId === note.id) : [];
-  const noteQuestions = note ? Object.values(interviewQuestions).filter(q => q.noteId === note.id) : [];
-  const course = note ? courses[note.courseId] : null;
-
-  const [title, setTitle] = useState("");
-  const [content, setContent] = useState("");
+  const [title, setTitle] = useState(note.title);
+  const [content, setContent] = useState(note.content);
   const [rightPanelOpen, setRightPanelOpen] = useState(true);
 
-  // Sync state with store on load
+  const { execute: updateNote } = useAction(updateNoteAction);
+
+  // Debounce updates
   useEffect(() => {
-    if (note) {
-      setTitle(note.title);
-      setContent(note.content);
-    }
-  }, [noteId]);
-
-  if (!note) {
-    return (
-      <div className="max-w-4xl mx-auto px-8 pt-24 text-center">
-        <AlertCircle className="w-16 h-16 text-destructive mx-auto mb-4" />
-        <h1 className="text-2xl font-bold mb-2">Note Not Found</h1>
-        <p className="text-muted-foreground mb-6">The requested knowledge node does not exist or has been deleted.</p>
-        <button 
-          onClick={() => router.push("/knowledge")}
-          className="px-4 py-2 bg-primary text-white rounded-xl font-medium"
-        >
-          Return to Knowledge Network
-        </button>
-      </div>
-    );
-  }
-
-  // Handle local changes & auto-save back to store
-  const handleTitleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const val = e.target.value;
-    setTitle(val);
-    updateNote(noteId, { title: val });
-  };
-
-  const handleContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    const val = e.target.value;
-    setContent(val);
-    updateNote(noteId, { content: val });
-  };
-
-  // Find linked backlinks & connections
-  const parentCourse = courses[note.courseId];
-  const backlinks = Object.values(links).filter(link => link.targetId === note.id);
-  const outboundLinks = Object.values(links).filter(link => link.sourceId === note.id);
+    const timer = setTimeout(() => {
+      if (title !== note.title || content !== note.content) {
+        updateNote({ id: note.id, title, content });
+      }
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, [title, content, note.title, note.content, note.id, updateNote]);
 
   return (
     <div className="flex min-h-screen">
-      {/* Main Content Column */}
       <div className="flex-1 flex flex-col max-w-4xl mx-auto px-8 pt-20 pb-24 transition-all duration-300">
-        {/* Navigation / Header bar */}
         <div className="flex items-center justify-between mb-12">
           <button
-            onClick={() => router.push("/knowledge")}
+            onClick={() => router.push("/dashboard/knowledge")}
             className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
@@ -79,16 +55,16 @@ export default function NoteEditorPage() {
           </button>
           
           <div className="flex items-center gap-4">
-            {parentCourse && (
+            {course && (
               <span 
                 className="text-xs font-semibold px-2.5 py-1 rounded-full border"
                 style={{ 
-                  borderColor: `${parentCourse.color}40`,
-                  color: parentCourse.color,
-                  backgroundColor: `${parentCourse.color}10`
+                  borderColor: `${course.color || '#fff'}40`,
+                  color: course.color || '#fff',
+                  backgroundColor: `${course.color || '#fff'}10`
                 }}
               >
-                {parentCourse.code} • {parentCourse.name}
+                {course.code} • {course.name}
               </span>
             )}
             
@@ -102,26 +78,24 @@ export default function NoteEditorPage() {
           </div>
         </div>
 
-        {/* Paper Canvas Editor */}
         <div className="flex-1 flex flex-col">
           <input
             type="text"
             value={title}
-            onChange={handleTitleChange}
+            onChange={(e) => setTitle(e.target.value)}
             placeholder="Untitled Concept"
             className="w-full bg-transparent border-0 outline-none text-4xl font-semibold tracking-tight text-foreground placeholder:text-muted-foreground/30 mb-8 p-0 focus:ring-0"
           />
 
           <textarea
             value={content}
-            onChange={handleContentChange}
+            onChange={(e) => setContent(e.target.value)}
             placeholder="Start drafting notes, formulas, or outlines here... AI will automatically index and parse."
             className="w-full flex-1 bg-transparent border-0 outline-none text-base leading-relaxed text-foreground/90 placeholder:text-muted-foreground/30 resize-none focus:ring-0 p-0"
           />
         </div>
       </div>
 
-      {/* Right Collapsible Panel: Concepts, AI & Backlinks */}
       <AnimatePresence>
         {rightPanelOpen && (
           <motion.div
@@ -131,7 +105,6 @@ export default function NoteEditorPage() {
             transition={{ type: "spring", stiffness: 400, damping: 30 }}
             className="border-l border-white/5 bg-card/50 backdrop-blur-md shrink-0 flex flex-col h-screen pt-20 p-6 overflow-y-auto"
           >
-            {/* AI Assistant Section */}
             <div className="mb-8">
               <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-4 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-indigo-400" />
@@ -148,40 +121,30 @@ export default function NoteEditorPage() {
               </div>
             </div>
 
-            {/* Backlinks & Connections */}
             <div className="space-y-6">
-              {/* Career Context / Interview Questions */}
-              {noteQuestions.length > 0 && (
+              {interviewQuestions.length > 0 && (
                 <div>
                   <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-emerald-400" />
-                    Career Prep ({noteQuestions.length})
+                    Career Prep ({interviewQuestions.length})
                   </h3>
                   <div className="space-y-2">
-                    {noteQuestions.map(q => (
-                      <div
-                        key={q.id}
-                        className="p-3 rounded-lg border border-white/5 bg-background/50 text-xs space-y-2"
-                      >
+                    {interviewQuestions.map(q => (
+                      <div key={q.id} className="p-3 rounded-lg border border-white/5 bg-background/50 text-xs space-y-2">
                         <div className="flex items-start justify-between gap-2">
-                          <span className={cn(
-                            "font-medium",
-                            q.isSolved ? "text-muted-foreground line-through" : "text-foreground"
-                          )}>
+                          <span className={cn("font-medium", q.isSolved ? "text-muted-foreground line-through" : "text-foreground")}>
                             {q.question}
                           </span>
                           <input
                             type="checkbox"
                             checked={q.isSolved}
-                            onChange={(e) => solveInterviewQuestion(q.id, e.target.checked)}
-                            className="rounded border-white/10 bg-white/5 text-primary focus:ring-0 focus:ring-offset-0 h-3.5 w-3.5 mt-0.5 cursor-pointer"
+                            readOnly
+                            className="rounded border-white/10 bg-white/5 text-primary focus:ring-0 focus:ring-offset-0 h-3.5 w-3.5 mt-0.5"
                           />
                         </div>
                         <div className="flex flex-wrap gap-1">
                           {q.companies.map(c => (
-                            <span key={c} className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded">
-                              {c}
-                            </span>
+                            <span key={c} className="text-[9px] bg-emerald-500/10 text-emerald-400 px-1.5 py-0.5 rounded">{c}</span>
                           ))}
                         </div>
                       </div>
@@ -190,21 +153,17 @@ export default function NoteEditorPage() {
                 </div>
               )}
 
-              {/* Flashcards */}
               <div>
                 <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3 flex items-center gap-2">
                   <Sparkles className="w-4 h-4 text-indigo-400" />
-                  Extracted Flashcards ({noteFlashcards.length})
+                  Extracted Flashcards ({flashcards.length})
                 </h3>
                 <div className="space-y-2">
-                  {noteFlashcards.length === 0 ? (
+                  {flashcards.length === 0 ? (
                     <div className="text-xs text-muted-foreground py-2 italic">No flashcards yet. Try writing headings (e.g. ## Topic) to trigger AI extraction.</div>
                   ) : (
-                    noteFlashcards.map(card => (
-                      <div
-                        key={card.id}
-                        className="p-3 rounded-lg border border-white/5 bg-background/50 text-xs space-y-1.5"
-                      >
+                    flashcards.map(card => (
+                      <div key={card.id} className="p-3 rounded-lg border border-white/5 bg-background/50 text-xs space-y-1.5">
                         <div className="font-medium text-foreground">{card.question}</div>
                         <div className="text-muted-foreground bg-white/5 p-2 rounded">{card.answer}</div>
                       </div>
@@ -220,22 +179,18 @@ export default function NoteEditorPage() {
                 </h3>
                 <div className="space-y-2">
                   {backlinks.length === 0 ? (
-                    <div className="text-xs text-muted-foreground py-2 italic">No incoming links. Mention this in another node to connect.</div>
+                    <div className="text-xs text-muted-foreground py-2 italic">No incoming links.</div>
                   ) : (
-                    backlinks.map(link => {
-                      const sourceNote = notes[link.sourceId];
-                      if (!sourceNote) return null;
-                      return (
-                        <button
-                          key={link.id}
-                          onClick={() => router.push(`/knowledge/${sourceNote.id}`)}
-                          className="w-full flex items-center gap-2 p-2.5 rounded-lg border border-white/5 bg-background/50 hover:bg-white/5 transition-colors text-left text-xs"
-                        >
-                          <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
-                          <span className="font-medium truncate">{sourceNote.title}</span>
-                        </button>
-                      );
-                    })
+                    backlinks.map(link => (
+                      <button
+                        key={link.id}
+                        onClick={() => router.push(`/dashboard/knowledge/${link.sourceNote.id}`)}
+                        className="w-full flex items-center gap-2 p-2.5 rounded-lg border border-white/5 bg-background/50 hover:bg-white/5 transition-colors text-left text-xs"
+                      >
+                        <BookOpen className="w-3.5 h-3.5 text-primary shrink-0" />
+                        <span className="font-medium truncate">{link.sourceNote.title}</span>
+                      </button>
+                    ))
                   )}
                 </div>
               </div>
@@ -249,26 +204,17 @@ export default function NoteEditorPage() {
                   {outboundLinks.length === 0 ? (
                     <div className="text-xs text-muted-foreground py-2 italic">No outbound connections.</div>
                   ) : (
-                    outboundLinks.map(link => {
-                      const targetNote = notes[link.targetId];
-                      const targetCourse = courses[link.targetId];
-                      const targetName = targetNote ? targetNote.title : targetCourse ? targetCourse.name : "Connected Node";
-                      
-                      return (
-                        <div
-                          key={link.id}
-                          className="flex items-center justify-between p-2.5 rounded-lg border border-white/5 bg-background/50 text-xs"
-                        >
-                          <div className="flex items-center gap-2 truncate">
-                            <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                            <span className="font-medium truncate text-muted-foreground">{targetName}</span>
-                          </div>
-                          <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded text-muted-foreground">
-                            {link.type}
-                          </span>
+                    outboundLinks.map(link => (
+                      <div key={link.id} className="flex items-center justify-between p-2.5 rounded-lg border border-white/5 bg-background/50 text-xs">
+                        <div className="flex items-center gap-2 truncate">
+                          <BookOpen className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                          <span className="font-medium truncate text-muted-foreground">{link.targetName}</span>
                         </div>
-                      );
-                    })
+                        <span className="text-[10px] bg-white/5 px-2 py-0.5 rounded text-muted-foreground">
+                          {link.type}
+                        </span>
+                      </div>
+                    ))
                   )}
                 </div>
               </div>

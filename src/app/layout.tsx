@@ -2,8 +2,6 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { Toaster } from "@/ui/components/sonner";
-import { CommandPalette } from "@/ui/layout/command-palette";
-import { QuickCaptureFAB } from "@/ui/components/quick-capture-fab";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -40,8 +38,6 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           {children}
-          <CommandPalette />
-          <QuickCaptureFAB />
           <Toaster />
         </ThemeProvider>
       </body>

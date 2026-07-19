@@ -7,3 +7,11 @@ export const createNoteSchema = z.object({
 });
 
 export type CreateNoteInput = z.infer<typeof createNoteSchema>;
+
+export const updateNoteSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1).max(255).optional(),
+  content: z.string().optional(),
+});
+
+export type UpdateNoteInput = z.infer<typeof updateNoteSchema>;

@@ -56,14 +56,14 @@ export function CommandPalette() {
 
                   <Command.Group heading="Knowledge">
                     <Command.Item
-                      onSelect={() => { router.push("/knowledge"); setOpen(false); }}
+                      onSelect={() => { router.push('/dashboard/knowledge'); setOpen(false); }}
                       className="flex items-center px-4 py-3 text-sm rounded-xl hover:bg-white/5 cursor-pointer data-[selected=true]:bg-white/10 data-[selected=true]:text-primary transition-colors mt-1 outline-none"
                     >
                       <Brain className="w-4 h-4 mr-3" />
                       Open Knowledge Graph
                     </Command.Item>
                     <Command.Item
-                      onSelect={() => { router.push("/notes/new"); setOpen(false); }}
+                      onSelect={() => { router.push('/dashboard/notes'); setOpen(false); }}
                       className="flex items-center px-4 py-3 text-sm rounded-xl hover:bg-white/5 cursor-pointer data-[selected=true]:bg-white/10 data-[selected=true]:text-primary transition-colors mt-1 outline-none"
                     >
                       <FileText className="w-4 h-4 mr-3" />
@@ -71,13 +71,13 @@ export function CommandPalette() {
                     </Command.Item>
                   </Command.Group>
 
-                  <Command.Group heading="Focus" className="mt-2">
+                  <Command.Group heading="Tasks" className="mt-2">
                     <Command.Item
-                      onSelect={() => { router.push("/"); setOpen(false); }}
+                      onSelect={() => { router.push('/dashboard/tasks'); setOpen(false); }}
                       className="flex items-center px-4 py-3 text-sm rounded-xl hover:bg-white/5 cursor-pointer data-[selected=true]:bg-white/10 data-[selected=true]:text-primary transition-colors mt-1 outline-none"
                     >
                       <Calendar className="w-4 h-4 mr-3" />
-                      View Today's Timeline
+                      Open Tasks
                     </Command.Item>
                   </Command.Group>
                 </Command.List>

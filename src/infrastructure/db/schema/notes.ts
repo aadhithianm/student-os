@@ -12,6 +12,8 @@ export const notes = pgTable('notes', {
     .references(() => courses.id, { onDelete: 'cascade' }),
   title: varchar('title', { length: 255 }).notNull(),
   content: text('content').notNull(),
+  tags: text('tags').array(),
+  aiSummary: text('ai_summary'),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 });

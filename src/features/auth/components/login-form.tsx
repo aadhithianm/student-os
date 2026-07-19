@@ -26,7 +26,7 @@ export function LoginForm() {
 
   const { execute, isExecuting, result } = useAction(loginAction, {
     onSuccess: () => {
-      window.location.href = '/';
+      window.location.href = '/dashboard';
     },
   });
 

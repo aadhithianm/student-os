@@ -13,14 +13,14 @@ function cn(...inputs: ClassValue[]) {
 }
 
 const navItems = [
-  { name: "Home", href: "/", icon: Home },
-  { name: "Knowledge Graph", href: "/knowledge", icon: Brain },
-  { name: "Career", href: "/career", icon: Briefcase },
+  { name: 'Home', href: '/dashboard', icon: Home },
+  { name: 'Knowledge Graph', href: '/dashboard/knowledge', icon: Brain },
+  { name: 'Career', href: '/dashboard/career', icon: Briefcase },
 ];
 
 const bottomItems = [
-  { name: "Settings", href: "/settings", icon: Settings },
-  { name: "Profile", href: "/profile", icon: User },
+  { name: 'Settings', href: '/dashboard/settings', icon: Settings },
+  { name: 'Profile', href: '/dashboard/profile', icon: User },
 ];
 
 export function ContextRail() {
@@ -38,7 +38,7 @@ export function ContextRail() {
         {/* Main Navigation */}
         <div className="flex-1 flex flex-col items-center gap-4 w-full">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || (pathname.startsWith(item.href + "/") && item.href !== "/");
+            const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href + '/'));
             const Icon = item.icon;
             return (
               <Link
@@ -97,7 +97,7 @@ export function ContextRail() {
       {/* Mobile Bottom Navigation Bar */}
       <nav className="fixed bottom-0 left-0 right-0 h-16 flex md:hidden flex-row justify-around items-center px-4 bg-background/80 backdrop-blur-md border-t border-white/5 z-40">
         {[...navItems, ...bottomItems].map((item) => {
-          const isActive = pathname === item.href || (pathname.startsWith(item.href + "/") && item.href !== "/");
+          const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href + '/'));
           const Icon = item.icon;
           return (
             <Link

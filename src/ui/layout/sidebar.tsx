@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -10,37 +10,37 @@ import { BookOpen, Home, Settings, FolderKanban, FileText, Target, Briefcase } f
 const sidebarNavItems = [
   {
     title: 'Dashboard',
-    href: '/',
+    href: '/dashboard',
     icon: Home,
   },
   {
     title: 'Courses',
-    href: '/courses',
+    href: '/dashboard/courses',
     icon: BookOpen,
   },
   {
     title: 'Knowledge Base',
-    href: '/notes',
+    href: '/dashboard/notes',
     icon: FileText,
   },
   {
     title: 'Skills',
-    href: '/skills',
+    href: '/dashboard/skills',
     icon: Target,
   },
   {
     title: 'Portfolio',
-    href: '/portfolio',
+    href: '/dashboard/portfolio',
     icon: FolderKanban,
   },
   {
     title: 'Career',
-    href: '/career',
+    href: '/dashboard/career',
     icon: Briefcase,
   },
   {
     title: 'Settings',
-    href: '/settings',
+    href: '/dashboard/settings',
     icon: Settings,
   },
 ];
@@ -78,3 +78,4 @@ export function Sidebar({ className }: SidebarProps) {
     </div>
   );
 }
+

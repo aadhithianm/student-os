@@ -27,7 +27,7 @@ export function SignupForm() {
 
   const { execute, isExecuting, result } = useAction(signupAction, {
     onSuccess: () => {
-      window.location.href = '/';
+      window.location.href = '/dashboard';
     },
   });
 
