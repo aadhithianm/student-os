@@ -131,7 +131,7 @@ export default function LandingPage() {
           >
             <Sparkles className="h-3 w-3" />
             Now in early access
-          </div>
+          </motion.div>
 
           <h1 className="text-[2rem] leading-[1.15] font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl">
             Your college career,
