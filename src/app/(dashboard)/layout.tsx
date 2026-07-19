@@ -1,5 +1,4 @@
-import { Sidebar } from '@/ui/layout/sidebar';
-import { Topbar } from '@/ui/layout/topbar';
+import { ContextRail } from '@/ui/layout/context-rail';
 import { createClient } from '@/infrastructure/auth/server';
 import { redirect } from 'next/navigation';
 
@@ -17,27 +16,13 @@ export default async function DashboardLayout({
     redirect('/login');
   }
 
-  // We map the user from Supabase to match the expected props for UserNav/Topbar
-  const sessionUser = {
-    email: user.email,
-    full_name: user.user_metadata?.full_name,
-    avatar_url: user.user_metadata?.avatar_url,
-  };
-
   return (
-    <div className="flex min-h-screen">
-      {/* Desktop Sidebar */}
-      <Sidebar className="hidden md:block w-64 shrink-0" />
+    <div className="flex min-h-screen pl-0 md:pl-16 pb-16 md:pb-0 flex-col md:flex-row bg-[#0B0C10]">
+      <ContextRail />
       
-      <div className="flex-1 flex flex-col">
-        {/* Top Navigation */}
-        <Topbar user={sessionUser} />
-        
-        {/* Main Content Area */}
-        <main className="flex-1 p-6 overflow-auto">
-          {children}
-        </main>
-      </div>
+      <main className="flex-1 overflow-auto relative">
+        {children}
+      </main>
     </div>
   );
 }
