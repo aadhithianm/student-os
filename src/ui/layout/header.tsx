@@ -65,16 +65,16 @@ export function Header() {
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="cursor-pointer" onSelect={() => router.push('/dashboard/profile')}>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/dashboard/profile')}>
               <User className="mr-2 h-4 w-4" />
               <span>Profile</span>
             </DropdownMenuItem>
-            <DropdownMenuItem className="cursor-pointer" onSelect={() => router.push('/dashboard/settings')}>
+            <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/dashboard/settings')}>
               <Settings className="mr-2 h-4 w-4" />
               <span>Settings</span>
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 cursor-pointer" onSelect={(e) => { e.preventDefault(); handleLogout(); }} disabled={isPending}>
+            <DropdownMenuItem className="text-destructive focus:bg-destructive/10 cursor-pointer" onClick={(e) => { e.preventDefault(); handleLogout(); }} disabled={isPending}>
               <LogOut className="mr-2 h-4 w-4" />
               <span>{isPending ? 'Logging out...' : 'Log out'}</span>
             </DropdownMenuItem>
