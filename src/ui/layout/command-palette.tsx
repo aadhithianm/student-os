@@ -5,7 +5,6 @@ import { Command } from "cmdk";
 import { motion, AnimatePresence } from "framer-motion";
 import { Search, Brain, Calendar, FileText } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { cn } from "@/core/utils/cn"; // we need to make sure this exists, or use the one we used in context-rail. I'll just write it inline or assume it doesn't matter since I didn't use it.
 
 export function CommandPalette() {
   const [open, setOpen] = React.useState(false);
